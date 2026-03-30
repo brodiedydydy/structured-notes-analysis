@@ -262,6 +262,81 @@
       border-top: 1px solid #e2e8f0;
       margin-top: 10px;
     }
+
+    /* Recommendation tab */
+    .term-btn {
+      padding: 6px 14px;
+      border-radius: 20px;
+      border: 1.5px solid #cbd5e0;
+      background: white;
+      font-size: 12px;
+      color: #4a5568;
+      cursor: pointer;
+      font-family: inherit;
+      transition: all 0.15s;
+    }
+    .term-btn.active {
+      background: #1a56a0;
+      border-color: #1a56a0;
+      color: white;
+      font-weight: 600;
+    }
+    .result-card {
+      background: white;
+      border-radius: 10px;
+      padding: 16px 20px;
+      margin-bottom: 12px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+      display: grid;
+      grid-template-columns: 44px 1fr auto;
+      gap: 14px;
+      align-items: center;
+      border-left: 4px solid #e2e8f0;
+      transition: box-shadow 0.15s;
+    }
+    .result-card:hover { box-shadow: 0 4px 14px rgba(0,0,0,0.1); }
+    .result-card.top1 { border-left-color: #e6a817; }
+    .result-card.top2 { border-left-color: #9e9e9e; }
+    .result-card.top3 { border-left-color: #b07c3e; }
+    .result-card.top-group { border-left-color: #1a56a0; }
+    .result-rank {
+      width: 40px; height: 40px;
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 15px; font-weight: 700; color: white;
+    }
+    .rk-1 { background: linear-gradient(135deg,#e6a817,#f0c84a); }
+    .rk-2 { background: linear-gradient(135deg,#8e8e8e,#b5b5b5); }
+    .rk-3 { background: linear-gradient(135deg,#a06030,#c8884a); }
+    .rk-other { background: #a0aec0; font-size:13px; }
+    .result-info .ri-name { font-size:14px; font-weight:700; color:#2d3748; }
+    .result-info .ri-code { font-size:11px; color:#718096; margin:2px 0; }
+    .result-info .ri-tags { display:flex; gap:6px; flex-wrap:wrap; margin-top:4px; }
+    .score-col { text-align:right; min-width:110px; }
+    .score-num { font-size:26px; font-weight:800; color:#1a56a0; }
+    .score-label { font-size:11px; color:#a0aec0; }
+    .score-bar-wrap { margin-top:4px; background:#e2e8f0; border-radius:4px; height:6px; }
+    .score-bar-fill { height:6px; border-radius:4px; background:linear-gradient(90deg,#1a56a0,#4fa3e0); transition: width 0.5s ease; }
+    .reason-row {
+      grid-column: 1 / -1;
+      background: #f7faff;
+      border-radius:6px;
+      padding: 8px 12px;
+      font-size: 12px;
+      color: #4a5568;
+      line-height: 1.6;
+      margin-top: -4px;
+    }
+    .excluded-card {
+      background:#f7f7f7;
+      border-radius:8px;
+      padding:10px 16px;
+      margin-bottom:8px;
+      font-size:12px;
+      color:#a0aec0;
+      display:flex;
+      justify-content:space-between;
+    }
   </style>
 </head>
 <body>
@@ -276,6 +351,7 @@
   <button onclick="showTab('products')">产品明细</button>
   <button onclick="showTab('sofi')">SoFi深度分析</button>
   <button onclick="showTab('risk')">风险矩阵</button>
+  <button onclick="showTab('recommend')">智能推荐</button>
 </nav>
 
 <main>
@@ -994,6 +1070,105 @@
     </div>
   </div>
 
+  <!-- ===== TAB 5: RECOMMENDATION ENGINE ===== -->
+  <div id="recommend" class="tab-content">
+
+    <div style="display:grid;grid-template-columns:380px 1fr;gap:24px;align-items:start">
+
+      <!-- LEFT: Controls -->
+      <div class="info-box" style="position:sticky;top:20px">
+        <h2>个性化推荐设置</h2>
+        <p style="font-size:12px;color:#718096;margin-bottom:20px">根据您的投资偏好，系统将对19只产品进行评分排名。</p>
+
+        <!-- Risk Tolerance -->
+        <div style="margin-bottom:20px">
+          <div style="display:flex;justify-content:space-between;margin-bottom:6px">
+            <label style="font-size:13px;font-weight:600;color:#2d3748">风险承受能力</label>
+            <span id="riskLabel" style="font-size:12px;font-weight:600;color:#1a56a0">均衡型</span>
+          </div>
+          <input type="range" id="riskTolerance" min="1" max="5" value="3" style="width:100%;accent-color:#1a56a0" oninput="updateLabels();runModel()">
+          <div style="display:flex;justify-content:space-between;font-size:10px;color:#a0aec0;margin-top:2px">
+            <span>保守</span><span>均衡</span><span>进取</span>
+          </div>
+        </div>
+
+        <!-- Yield Priority -->
+        <div style="margin-bottom:20px">
+          <div style="display:flex;justify-content:space-between;margin-bottom:6px">
+            <label style="font-size:13px;font-weight:600;color:#2d3748">收益率优先度</label>
+            <span id="yieldLabel" style="font-size:12px;font-weight:600;color:#1a56a0">中等</span>
+          </div>
+          <input type="range" id="yieldPriority" min="1" max="5" value="3" style="width:100%;accent-color:#1a56a0" oninput="updateLabels();runModel()">
+          <div style="display:flex;justify-content:space-between;font-size:10px;color:#a0aec0;margin-top:2px">
+            <span>次要</span><span>中等</span><span>首要</span>
+          </div>
+        </div>
+
+        <!-- Capital Protection -->
+        <div style="margin-bottom:20px">
+          <div style="display:flex;justify-content:space-between;margin-bottom:6px">
+            <label style="font-size:13px;font-weight:600;color:#2d3748">本金保护优先度</label>
+            <span id="protLabel" style="font-size:12px;font-weight:600;color:#1a56a0">中等</span>
+          </div>
+          <input type="range" id="protPriority" min="1" max="5" value="3" style="width:100%;accent-color:#1a56a0" oninput="updateLabels();runModel()">
+          <div style="display:flex;justify-content:space-between;font-size:10px;color:#a0aec0;margin-top:2px">
+            <span>次要</span><span>中等</span><span>首要</span>
+          </div>
+        </div>
+
+        <!-- Term Preference -->
+        <div style="margin-bottom:20px">
+          <label style="font-size:13px;font-weight:600;color:#2d3748;display:block;margin-bottom:8px">期限偏好</label>
+          <div style="display:flex;gap:8px">
+            <button class="term-btn active" data-term="short" onclick="selectTerm(this,'short')">短期 (3年)</button>
+            <button class="term-btn" data-term="mid" onclick="selectTerm(this,'mid')">中期 (5年)</button>
+            <button class="term-btn" data-term="long" onclick="selectTerm(this,'long')">长期 (7年)</button>
+            <button class="term-btn active" data-term="any" onclick="selectTerm(this,'any')">不限</button>
+          </div>
+        </div>
+
+        <!-- Underlying Type -->
+        <div style="margin-bottom:20px">
+          <label style="font-size:13px;font-weight:600;color:#2d3748;display:block;margin-bottom:8px">标的类型偏好</label>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <button class="term-btn" data-type="stock" onclick="selectType(this,'stock')">单只股票</button>
+            <button class="term-btn" data-type="index" onclick="selectType(this,'index')">指数产品</button>
+            <button class="term-btn active" data-type="any" onclick="selectType(this,'any')">不限</button>
+          </div>
+        </div>
+
+        <!-- Currency -->
+        <div style="margin-bottom:20px">
+          <label style="font-size:13px;font-weight:600;color:#2d3748;display:block;margin-bottom:8px">货币偏好</label>
+          <div style="display:flex;gap:8px">
+            <button class="term-btn active" data-ccy="CAD" onclick="selectCcy(this,'CAD')">CAD</button>
+            <button class="term-btn" data-ccy="USD" onclick="selectCcy(this,'USD')">USD</button>
+            <button class="term-btn active" data-ccy="any" onclick="selectCcy(this,'any')">不限</button>
+          </div>
+        </div>
+
+        <!-- Exclude closing -->
+        <div style="margin-bottom:20px;display:flex;align-items:center;gap:10px">
+          <input type="checkbox" id="excludeClosing" onchange="runModel()" style="width:16px;height:16px;accent-color:#1a56a0">
+          <label for="excludeClosing" style="font-size:13px;color:#2d3748">排除即将截止产品</label>
+        </div>
+
+        <div style="background:#ebf4ff;border-radius:8px;padding:12px;font-size:12px;color:#2c5282;line-height:1.6">
+          <strong>评分逻辑：</strong>综合加权收益率、风险等级匹配度、本金保护深度、期限适配度及产品分散化程度，满分100分。
+        </div>
+      </div>
+
+      <!-- RIGHT: Results -->
+      <div>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px">
+          <h2 style="font-size:16px;color:#1a56a0">推荐排名结果</h2>
+          <span id="profileBadge" style="background:#1a56a0;color:white;padding:4px 14px;border-radius:20px;font-size:12px;font-weight:600">均衡型投资者</span>
+        </div>
+        <div id="resultsContainer"></div>
+      </div>
+    </div>
+  </div>
+
 </main>
 
 <footer>
@@ -1007,6 +1182,211 @@
     document.getElementById(id).classList.add('active');
     event.target.classList.add('active');
   }
+
+  // ── Product data ──────────────────────────────────────────────
+  const PRODUCTS = [
+    { code:'JHN21495', name:'SoFi Technologies',              coupon:23.01, term:3, barrier:40, payThresh:30, ccy:'CAD', type:'stock', callTrigger:105, status:'closing', closingDay:'周三' },
+    { code:'JHN21538', name:'Blackstone Inc.',                coupon:18.84, term:3, barrier:30, payThresh:30, ccy:'CAD', type:'stock', callTrigger:105, status:'open',    closingDay:'' },
+    { code:'JHN21472', name:'Broadcom Inc.',                  coupon:18.69, term:3, barrier:30, payThresh:30, ccy:'CAD', type:'stock', callTrigger:105, status:'closing', closingDay:'周一' },
+    { code:'JHN21586', name:'Broadcom Inc.',                  coupon:17.88, term:3, barrier:30, payThresh:30, ccy:'CAD', type:'stock', callTrigger:105, status:'new',     closingDay:'' },
+    { code:'JHN21473', name:'Marvell Technology',             coupon:17.85, term:5, barrier:30, payThresh:30, ccy:'CAD', type:'stock', callTrigger:110, status:'closing', closingDay:'周一' },
+    { code:'JHN21524', name:'NVIDIA Corporation',             coupon:17.82, term:3, barrier:30, payThresh:30, ccy:'CAD', type:'stock', callTrigger:110, status:'open',    closingDay:'' },
+    { code:'JHN21539', name:'Oracle Corporation',             coupon:17.25, term:3, barrier:40, payThresh:40, ccy:'CAD', type:'stock', callTrigger:105, status:'open',    closingDay:'' },
+    { code:'JHN21561', name:'美国主要银行指数（对冲）',          coupon:14.61, term:5, barrier:20, payThresh:20, ccy:'CAD', type:'index', callTrigger:105, status:'new',     closingDay:'' },
+    { code:'JHN21581', name:'加拿大能源精选75 AR指数',          coupon:12.12, term:7, barrier:25, payThresh:25, ccy:'CAD', type:'index', callTrigger:105, status:'new',     closingDay:'' },
+    { code:'JHN21481', name:'加拿大能源精选75 AR指数',          coupon:11.76, term:7, barrier:25, payThresh:25, ccy:'CAD', type:'index', callTrigger:105, status:'closing', closingDay:'周二' },
+    { code:'JHN21562', name:'加拿大能源精选75 AR指数',          coupon:10.56, term:7, barrier:30, payThresh:30, ccy:'CAD', type:'index', callTrigger:105, status:'new',     closingDay:'' },
+    { code:'JHN21577', name:'加拿大银行30 AR指数',             coupon:9.96,  term:7, barrier:25, payThresh:25, ccy:'USD', type:'index', callTrigger:105, status:'new',     closingDay:'' },
+    { code:'JHN21563', name:'加拿大银行30 AR指数',             coupon:9.66,  term:7, barrier:20, payThresh:20, ccy:'CAD', type:'index', callTrigger:105, status:'new',     closingDay:'' },
+    { code:'JHN21541', name:'EFA每日对冲38 AR (MSCI EAFE)',   coupon:9.45,  term:5, barrier:20, payThresh:20, ccy:'CAD', type:'index', callTrigger:105, status:'open',    closingDay:'' },
+    { code:'JHN21542', name:'加拿大大盘三号162 AR指数',         coupon:9.42,  term:7, barrier:25, payThresh:25, ccy:'USD', type:'index', callTrigger:105, status:'open',    closingDay:'' },
+    { code:'JHN21531', name:'加拿大大盘三号162 AR指数（递减）',  coupon:9.12,  term:7, barrier:25, payThresh:25, ccy:'CAD', type:'index', callTrigger:105, status:'open',    closingDay:'', stepDown:true },
+    { code:'JHN21530', name:'加拿大大盘三号162 AR指数',         coupon:9.06,  term:7, barrier:20, payThresh:20, ccy:'CAD', type:'index', callTrigger:105, status:'open',    closingDay:'' },
+    { code:'JHN21504', name:'加拿大银行30 AR指数',             coupon:8.67,  term:7, barrier:25, payThresh:25, ccy:'CAD', type:'index', callTrigger:105, status:'closing', closingDay:'周四' },
+    { code:'JHN21543', name:'加拿大大盘二号333 AR指数',         coupon:8.07,  term:7, barrier:20, payThresh:20, ccy:'CAD', type:'index', callTrigger:105, status:'closing', closingDay:'周四' },
+  ];
+
+  // ── State ─────────────────────────────────────────────────────
+  let termPref = 'any', typePref = 'any', ccyPref = 'any';
+
+  function selectTerm(btn, val) {
+    document.querySelectorAll('[data-term]').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active'); termPref = val; runModel();
+  }
+  function selectType(btn, val) {
+    document.querySelectorAll('[data-type]').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active'); typePref = val; runModel();
+  }
+  function selectCcy(btn, val) {
+    document.querySelectorAll('[data-ccy]').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active'); ccyPref = val; runModel();
+  }
+
+  const riskLabels  = ['', '保守型', '稳健型', '均衡型', '积极型', '进取型'];
+  const yieldLabels = ['', '次要', '偏低', '中等', '偏高', '首要'];
+  const protLabels  = ['', '次要', '偏低', '中等', '偏高', '首要'];
+  const profiles    = ['', '保守型投资者', '稳健型投资者', '均衡型投资者', '积极型投资者', '进取型投资者'];
+
+  function updateLabels() {
+    const r = +document.getElementById('riskTolerance').value;
+    const y = +document.getElementById('yieldPriority').value;
+    const p = +document.getElementById('protPriority').value;
+    document.getElementById('riskLabel').textContent  = riskLabels[r];
+    document.getElementById('yieldLabel').textContent = yieldLabels[y];
+    document.getElementById('protLabel').textContent  = protLabels[p];
+    document.getElementById('profileBadge').textContent = profiles[r];
+  }
+
+  // ── Scoring model ─────────────────────────────────────────────
+  function scoreProduct(p, riskTol, yieldW, protW) {
+    let score = 0;
+    const reasons = [];
+
+    // 1. Yield score (0–35 pts), weighted by yieldW
+    const yieldNorm = (p.coupon - 8) / (23.01 - 8); // 0–1
+    const yieldPts  = yieldNorm * 35 * (yieldW / 5);
+    score += yieldPts;
+    if (yieldPts > 20) reasons.push(`高收益率 ${p.coupon}% (+${yieldPts.toFixed(1)}分)`);
+
+    // 2. Risk match score (0–30 pts)
+    // Each product has an intrinsic risk level 1–5
+    let intrinsicRisk;
+    if (p.type === 'stock' && p.barrier >= 40) intrinsicRisk = 5;
+    else if (p.type === 'stock' && p.barrier === 30) intrinsicRisk = 4;
+    else if (p.type === 'index' && p.barrier === 30) intrinsicRisk = 3;
+    else if (p.type === 'index' && p.barrier === 25) intrinsicRisk = 2.5;
+    else intrinsicRisk = 2; // index, barrier 20
+
+    const riskDiff = Math.abs(intrinsicRisk - riskTol);
+    const riskMatch = Math.max(0, 30 - riskDiff * 10);
+    score += riskMatch;
+    if (riskDiff <= 0.5) reasons.push(`风险等级高度匹配 (+${riskMatch.toFixed(1)}分)`);
+    else if (riskDiff <= 1) reasons.push(`风险等级基本匹配 (+${riskMatch.toFixed(1)}分)`);
+
+    // 3. Protection score (0–20 pts), weighted by protW
+    const barrierScore = ((40 - p.barrier) / 20) * 20 * (protW / 5); // deeper barrier = lower protection
+    score += barrierScore;
+    if (protW >= 4 && p.barrier <= 20) reasons.push(`浅障碍价 -${p.barrier}% 本金保护强 (+${barrierScore.toFixed(1)}分)`);
+
+    // 4. Term match (0–10 pts)
+    let termScore = 0;
+    if (termPref === 'any') termScore = 8;
+    else if (termPref === 'short' && p.term === 3) termScore = 10;
+    else if (termPref === 'mid'   && p.term === 5) termScore = 10;
+    else if (termPref === 'long'  && p.term === 7) termScore = 10;
+    else if (Math.abs((termPref === 'short' ? 3 : termPref === 'mid' ? 5 : 7) - p.term) === 2) termScore = 4;
+    score += termScore;
+    if (termScore === 10) reasons.push(`期限完全匹配 ${p.term}年 (+${termScore}分)`);
+
+    // 5. Diversification bonus (0–5 pts)
+    const divBonus = p.type === 'index' ? 5 : 0;
+    score += divBonus;
+    if (divBonus > 0 && typePref !== 'stock') reasons.push('指数分散化加分 (+5分)');
+
+    // 6. Step-down penalty
+    if (p.stepDown) { score -= 5; reasons.push('递减票息结构 (-5分)'); }
+
+    // 7. High call trigger slight penalty for high-risk tolerant (harder to exit)
+    if (p.callTrigger === 110 && riskTol >= 4) { score -= 3; }
+
+    return { score: Math.max(0, Math.min(100, score)), reasons };
+  }
+
+  function runModel() {
+    const riskTol = +document.getElementById('riskTolerance').value;
+    const yieldW  = +document.getElementById('yieldPriority').value;
+    const protW   = +document.getElementById('protPriority').value;
+    const exclClosing = document.getElementById('excludeClosing').checked;
+
+    // Filter
+    let pool = PRODUCTS.filter(p => {
+      if (exclClosing && p.status === 'closing') return false;
+      if (typePref !== 'any' && p.type !== typePref) return false;
+      if (ccyPref  !== 'any' && p.ccy  !== ccyPref)  return false;
+      if (termPref !== 'any') {
+        const t = termPref === 'short' ? 3 : termPref === 'mid' ? 5 : 7;
+        if (p.term !== t) return false;
+      }
+      return true;
+    });
+
+    const excluded = PRODUCTS.filter(p => !pool.includes(p));
+
+    // Score & sort
+    const scored = pool.map(p => {
+      const { score, reasons } = scoreProduct(p, riskTol, yieldW, protW);
+      return { ...p, score, reasons };
+    }).sort((a, b) => b.score - a.score);
+
+    renderResults(scored, excluded);
+  }
+
+  function renderResults(scored, excluded) {
+    const maxScore = scored.length ? scored[0].score : 100;
+    let html = '';
+
+    scored.forEach((p, i) => {
+      const rank = i + 1;
+      let cardClass = rank === 1 ? 'top1' : rank === 2 ? 'top2' : rank === 3 ? 'top3' : rank <= 5 ? 'top-group' : '';
+      let rankClass = rank === 1 ? 'rk-1' : rank === 2 ? 'rk-2' : rank === 3 ? 'rk-3' : 'rk-other';
+
+      const barrierColor = p.barrier >= 40 ? '#e53e3e' : p.barrier === 30 ? '#dd6b20' : p.barrier === 25 ? '#b7791f' : '#38a169';
+      const typeTag = p.type === 'stock'
+        ? `<span class="badge badge-purple">单股票</span>`
+        : `<span class="badge badge-blue">指数</span>`;
+      const statusTag = p.status === 'closing'
+        ? `<span class="badge badge-red">${p.closingDay}截止</span>`
+        : p.status === 'new'
+        ? `<span class="badge badge-green">新发行</span>`
+        : '';
+      const stepTag = p.stepDown ? `<span class="badge badge-orange">递减票息</span>` : '';
+      const callTag = p.callTrigger === 110 ? `<span class="badge" style="background:#f0fff4;color:#276749">赎回@110%</span>` : '';
+
+      const pct = maxScore > 0 ? (p.score / maxScore * 100).toFixed(0) : 0;
+      const reasonText = p.reasons.length ? p.reasons.join(' &nbsp;·&nbsp; ') : '综合评分';
+
+      html += `
+        <div class="result-card ${cardClass}">
+          <div class="result-rank ${rankClass}">${rank}</div>
+          <div class="result-info">
+            <div class="ri-name">${p.name}</div>
+            <div class="ri-code">${p.code} &nbsp;|&nbsp; ${p.term}年 &nbsp;|&nbsp; ${p.ccy}</div>
+            <div class="ri-tags">
+              ${typeTag}
+              <span class="badge" style="background:#fff5f5;color:${barrierColor}">障碍 -${p.barrier}%</span>
+              <span class="badge badge-blue" style="background:#ebf4ff;color:#2b6cb0">票息 ${p.coupon}%</span>
+              ${statusTag}${stepTag}${callTag}
+            </div>
+          </div>
+          <div class="score-col">
+            <div class="score-num">${p.score.toFixed(0)}</div>
+            <div class="score-label">综合评分</div>
+            <div class="score-bar-wrap"><div class="score-bar-fill" style="width:${pct}%"></div></div>
+          </div>
+          <div class="reason-row">${reasonText}</div>
+        </div>`;
+    });
+
+    if (!scored.length) {
+      html = `<div style="text-align:center;padding:40px;color:#a0aec0;font-size:14px">暂无符合条件的产品，请调整筛选条件</div>`;
+    }
+
+    if (excluded.length) {
+      html += `<div style="margin-top:20px;margin-bottom:8px;font-size:12px;color:#a0aec0;font-weight:600">已过滤产品（${excluded.length}只）</div>`;
+      excluded.forEach(p => {
+        const reason = p.status === 'closing' ? `即将截止（${p.closingDay}）` :
+          (ccyPref !== 'any' && p.ccy !== ccyPref) ? `货币不符 (${p.ccy})` :
+          (typePref !== 'any' && p.type !== typePref) ? (p.type === 'stock' ? '单股票已过滤' : '指数已过滤') :
+          '期限不符';
+        html += `<div class="excluded-card"><span>${p.name} (${p.code})</span><span>${reason}</span></div>`;
+      });
+    }
+
+    document.getElementById('resultsContainer').innerHTML = html;
+  }
+
+  // Init on page load
+  window.addEventListener('load', () => { updateLabels(); runModel(); });
 </script>
 
 </body>

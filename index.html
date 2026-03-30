@@ -1,0 +1,1013 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>或有可赎回收益票据 - F类产品分析</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'PingFang SC', 'Microsoft YaHei', sans-serif;
+      background: #f0f4f8;
+      color: #1a202c;
+      font-size: 14px;
+    }
+    header {
+      background: linear-gradient(135deg, #1a56a0, #2a7dd4);
+      color: white;
+      padding: 28px 40px;
+    }
+    header h1 { font-size: 24px; font-weight: 700; margin-bottom: 6px; }
+    header p { font-size: 13px; opacity: 0.85; }
+
+    nav {
+      background: #1e3a5f;
+      display: flex;
+      gap: 4px;
+      padding: 0 40px;
+    }
+    nav button {
+      background: none;
+      border: none;
+      color: #a0c4e8;
+      padding: 14px 20px;
+      cursor: pointer;
+      font-size: 13px;
+      font-family: inherit;
+      border-bottom: 3px solid transparent;
+      transition: all 0.2s;
+    }
+    nav button:hover, nav button.active {
+      color: white;
+      border-bottom-color: #4fa3e0;
+    }
+
+    main { padding: 30px 40px; }
+
+    .tab-content { display: none; }
+    .tab-content.active { display: block; }
+
+    /* Cards */
+    .summary-cards {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+      margin-bottom: 28px;
+    }
+    .card {
+      background: white;
+      border-radius: 10px;
+      padding: 20px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.07);
+    }
+    .card .label { font-size: 12px; color: #718096; margin-bottom: 6px; }
+    .card .value { font-size: 26px; font-weight: 700; color: #1a56a0; }
+    .card .sub { font-size: 12px; color: #a0aec0; margin-top: 4px; }
+
+    /* Table */
+    .table-wrap {
+      background: white;
+      border-radius: 10px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.07);
+      overflow-x: auto;
+      margin-bottom: 28px;
+    }
+    .table-wrap h2 {
+      padding: 18px 24px 12px;
+      font-size: 16px;
+      color: #1a56a0;
+      border-bottom: 1px solid #e2e8f0;
+    }
+    table { width: 100%; border-collapse: collapse; }
+    thead tr { background: #ebf4ff; }
+    th {
+      padding: 12px 14px;
+      text-align: left;
+      font-size: 12px;
+      color: #4a5568;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    td {
+      padding: 11px 14px;
+      border-bottom: 1px solid #f0f4f8;
+      font-size: 13px;
+      vertical-align: middle;
+    }
+    tr:last-child td { border-bottom: none; }
+    tr:hover td { background: #f7faff; }
+
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 12px;
+      font-size: 11px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .badge-red { background: #fff5f5; color: #e53e3e; }
+    .badge-orange { background: #fffaf0; color: #dd6b20; }
+    .badge-green { background: #f0fff4; color: #38a169; }
+    .badge-blue { background: #ebf8ff; color: #3182ce; }
+    .badge-purple { background: #faf5ff; color: #805ad5; }
+
+    .coupon-high { color: #c53030; font-weight: 700; }
+    .coupon-mid { color: #c05621; font-weight: 600; }
+    .coupon-low { color: #2c7a7b; font-weight: 600; }
+
+    .rank-circle {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 26px; height: 26px;
+      border-radius: 50%;
+      font-size: 12px;
+      font-weight: 700;
+      color: white;
+    }
+    .rank-1 { background: #e6a817; }
+    .rank-2 { background: #9e9e9e; }
+    .rank-3 { background: #b07c3e; }
+    .rank-other { background: #a0aec0; }
+
+    .bar-wrap { display: flex; align-items: center; gap: 8px; }
+    .bar-bg { background: #e2e8f0; border-radius: 4px; height: 8px; flex: 1; min-width: 60px; }
+    .bar-fill { height: 8px; border-radius: 4px; background: linear-gradient(90deg, #1a56a0, #4fa3e0); }
+
+    /* Sofi deep dive */
+    .info-box {
+      background: white;
+      border-radius: 10px;
+      padding: 24px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.07);
+      margin-bottom: 20px;
+    }
+    .info-box h2 { font-size: 16px; color: #1a56a0; margin-bottom: 16px; border-bottom: 1px solid #e2e8f0; padding-bottom: 10px; }
+    .scenario-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+      margin-top: 16px;
+    }
+    .scenario-card {
+      border-radius: 8px;
+      padding: 16px;
+      text-align: center;
+    }
+    .scenario-good { background: #f0fff4; border: 1px solid #9ae6b4; }
+    .scenario-warn { background: #fffff0; border: 1px solid #faf089; }
+    .scenario-bad  { background: #fff5f5; border: 1px solid #feb2b2; }
+    .scenario-card .sc-label { font-size: 12px; color: #718096; margin-bottom: 8px; }
+    .scenario-card .sc-price { font-size: 22px; font-weight: 700; margin-bottom: 6px; }
+    .scenario-card .sc-return { font-size: 13px; font-weight: 600; }
+    .scenario-good .sc-price { color: #276749; }
+    .scenario-warn .sc-price { color: #b7791f; }
+    .scenario-bad  .sc-price { color: #9b2c2c; }
+
+    .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+    .three-col { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; }
+
+    .key-point {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 12px 0;
+      border-bottom: 1px solid #f0f4f8;
+    }
+    .key-point:last-child { border-bottom: none; }
+    .kp-icon {
+      width: 32px; height: 32px;
+      border-radius: 8px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 16px;
+      flex-shrink: 0;
+    }
+    .kp-title { font-size: 13px; font-weight: 600; color: #2d3748; margin-bottom: 3px; }
+    .kp-desc { font-size: 12px; color: #718096; line-height: 1.5; }
+
+    /* Risk matrix */
+    .risk-matrix {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+    .risk-item {
+      background: white;
+      border-radius: 8px;
+      padding: 16px;
+      border-left: 4px solid;
+    }
+    .risk-low  { border-color: #38a169; }
+    .risk-mid  { border-color: #d69e2e; }
+    .risk-high { border-color: #e53e3e; }
+    .risk-item .ri-title { font-size: 13px; font-weight: 600; margin-bottom: 6px; }
+    .ri-meter { display: flex; gap: 4px; margin: 8px 0; }
+    .ri-dot {
+      width: 12px; height: 12px;
+      border-radius: 50%;
+    }
+    .ri-dot.on { background: currentColor; }
+    .ri-dot.off { background: #e2e8f0; }
+    .risk-low  .ri-dot.on { color: #38a169; }
+    .risk-mid  .ri-dot.on { color: #d69e2e; }
+    .risk-high .ri-dot.on { color: #e53e3e; }
+    .ri-desc { font-size: 12px; color: #718096; line-height: 1.5; }
+
+    .alert-box {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 14px 18px;
+      border-radius: 8px;
+      margin-bottom: 16px;
+      font-size: 13px;
+      line-height: 1.6;
+    }
+    .alert-warn { background: #fffaf0; border: 1px solid #f6d860; color: #744210; }
+    .alert-info { background: #ebf8ff; border: 1px solid #90cdf4; color: #2c5282; }
+    .alert-icon { font-size: 18px; flex-shrink: 0; margin-top: 1px; }
+
+    .closing-tag {
+      background: #fff5f5;
+      color: #e53e3e;
+      border: 1px solid #feb2b2;
+      border-radius: 4px;
+      font-size: 10px;
+      padding: 1px 6px;
+      font-weight: 600;
+      display: block;
+      width: fit-content;
+      margin-top: 4px;
+    }
+    .new-tag {
+      background: #ebfbee;
+      color: #276749;
+      border: 1px solid #9ae6b4;
+      border-radius: 4px;
+      font-size: 10px;
+      padding: 1px 6px;
+      font-weight: 600;
+      display: block;
+      width: fit-content;
+      margin-top: 4px;
+    }
+    .note-name { font-weight: 600; color: #2d3748; font-size: 13px; }
+    .note-code { font-size: 11px; color: #718096; }
+
+    footer {
+      text-align: center;
+      padding: 20px;
+      font-size: 12px;
+      color: #a0aec0;
+      border-top: 1px solid #e2e8f0;
+      margin-top: 10px;
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>或有可赎回收益票据 — F类产品综合分析</h1>
+  <p>丰业银行结构性产品 &nbsp;|&nbsp; 数据截至 2026年3月30日 &nbsp;|&nbsp; 共19只产品</p>
+</header>
+
+<nav>
+  <button class="active" onclick="showTab('overview')">概览与排名</button>
+  <button onclick="showTab('products')">产品明细</button>
+  <button onclick="showTab('sofi')">SoFi深度分析</button>
+  <button onclick="showTab('risk')">风险矩阵</button>
+</nav>
+
+<main>
+
+  <!-- ===== TAB 1: OVERVIEW ===== -->
+  <div id="overview" class="tab-content active">
+
+    <div class="summary-cards">
+      <div class="card">
+        <div class="label">最高年化票息</div>
+        <div class="value">23.01%</div>
+        <div class="sub">SoFi Technologies (JHN21495)</div>
+      </div>
+      <div class="card">
+        <div class="label">产品总数</div>
+        <div class="value">19</div>
+        <div class="sub">6只新发行，5只即将截止</div>
+      </div>
+      <div class="card">
+        <div class="label">票息区间</div>
+        <div class="value">8–23%</div>
+        <div class="sub">单股票 vs 指数</div>
+      </div>
+      <div class="card">
+        <div class="label">保障下限区间</div>
+        <div class="value">-20% ~ -40%</div>
+        <div class="sub">到期障碍价格</div>
+      </div>
+    </div>
+
+    <div class="table-wrap">
+      <h2>综合收益排名（按年化票息从高到低）</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>排名</th>
+            <th>产品名称</th>
+            <th>代码</th>
+            <th>年化票息</th>
+            <th>票息收益柱</th>
+            <th>期限</th>
+            <th>障碍价</th>
+            <th>货币</th>
+            <th>赎回触发</th>
+            <th>截止/状态</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><span class="rank-circle rank-1">1</span></td>
+            <td><span class="note-name">SoFi Technologies</span><br><span class="note-code">或有可赎回收益</span></td>
+            <td>JHN21495</td>
+            <td><span class="coupon-high">23.01%</span></td>
+            <td><div class="bar-wrap"><div class="bar-bg"><div class="bar-fill" style="width:100%"></div></div><span>23.01%</span></div></td>
+            <td>3年</td>
+            <td><span class="badge badge-red">-40%</span></td>
+            <td>CAD</td>
+            <td>≥105%</td>
+            <td><span class="closing-tag">周三截止</span></td>
+          </tr>
+          <tr>
+            <td><span class="rank-circle rank-2">2</span></td>
+            <td><span class="note-name">Blackstone Inc.</span><br><span class="note-code">或有可赎回收益</span></td>
+            <td>JHN21538</td>
+            <td><span class="coupon-high">18.84%</span></td>
+            <td><div class="bar-wrap"><div class="bar-bg"><div class="bar-fill" style="width:81%"></div></div><span>18.84%</span></div></td>
+            <td>3年</td>
+            <td><span class="badge badge-orange">-30%</span></td>
+            <td>CAD</td>
+            <td>≥105%</td>
+            <td>4月7日</td>
+          </tr>
+          <tr>
+            <td><span class="rank-circle rank-3">3</span></td>
+            <td><span class="note-name">Broadcom Inc.</span><br><span class="note-code">或有可赎回收益</span></td>
+            <td>JHN21472</td>
+            <td><span class="coupon-high">18.69%</span></td>
+            <td><div class="bar-wrap"><div class="bar-bg"><div class="bar-fill" style="width:81%"></div></div><span>18.69%</span></div></td>
+            <td>3年</td>
+            <td><span class="badge badge-orange">-30%</span></td>
+            <td>CAD</td>
+            <td>≥105%</td>
+            <td><span class="closing-tag">周一截止</span></td>
+          </tr>
+          <tr>
+            <td><span class="rank-circle rank-other">4</span></td>
+            <td><span class="note-name">Broadcom Inc.</span><br><span class="note-code">或有可赎回收益</span></td>
+            <td>JHN21586</td>
+            <td><span class="coupon-high">17.88%</span></td>
+            <td><div class="bar-wrap"><div class="bar-bg"><div class="bar-fill" style="width:77%"></div></div><span>17.88%</span></div></td>
+            <td>3年</td>
+            <td><span class="badge badge-orange">-30%</span></td>
+            <td>CAD</td>
+            <td>≥105%</td>
+            <td><span class="new-tag">新发行</span></td>
+          </tr>
+          <tr>
+            <td><span class="rank-circle rank-other">5</span></td>
+            <td><span class="note-name">Marvell Technology</span><br><span class="note-code">或有可赎回收益</span></td>
+            <td>JHN21473</td>
+            <td><span class="coupon-high">17.85%</span></td>
+            <td><div class="bar-wrap"><div class="bar-bg"><div class="bar-fill" style="width:77%"></div></div><span>17.85%</span></div></td>
+            <td>5年</td>
+            <td><span class="badge badge-orange">-30%</span></td>
+            <td>CAD</td>
+            <td>≥110%</td>
+            <td><span class="closing-tag">周一截止</span></td>
+          </tr>
+          <tr>
+            <td><span class="rank-circle rank-other">6</span></td>
+            <td><span class="note-name">NVIDIA Corporation</span><br><span class="note-code">或有可赎回收益</span></td>
+            <td>JHN21524</td>
+            <td><span class="coupon-high">17.82%</span></td>
+            <td><div class="bar-wrap"><div class="bar-bg"><div class="bar-fill" style="width:77%"></div></div><span>17.82%</span></div></td>
+            <td>3年</td>
+            <td><span class="badge badge-orange">-30%</span></td>
+            <td>CAD</td>
+            <td>≥110%</td>
+            <td>4月6日</td>
+          </tr>
+          <tr>
+            <td><span class="rank-circle rank-other">7</span></td>
+            <td><span class="note-name">Oracle Corporation</span><br><span class="note-code">或有可赎回收益</span></td>
+            <td>JHN21539</td>
+            <td><span class="coupon-mid">17.25%</span></td>
+            <td><div class="bar-wrap"><div class="bar-bg"><div class="bar-fill" style="width:74%"></div></div><span>17.25%</span></div></td>
+            <td>3年</td>
+            <td><span class="badge badge-red">-40%</span></td>
+            <td>CAD</td>
+            <td>≥105%</td>
+            <td>4月7日</td>
+          </tr>
+          <tr>
+            <td><span class="rank-circle rank-other">8</span></td>
+            <td><span class="note-name">美国主要银行指数(对冲)</span><br><span class="note-code">或有可赎回收益</span></td>
+            <td>JHN21561</td>
+            <td><span class="coupon-mid">14.61%</span></td>
+            <td><div class="bar-wrap"><div class="bar-bg"><div class="bar-fill" style="width:63%"></div></div><span>14.61%</span></div></td>
+            <td>5年</td>
+            <td><span class="badge badge-green">-20%</span></td>
+            <td>CAD</td>
+            <td>≥105%</td>
+            <td><span class="new-tag">新发行</span></td>
+          </tr>
+          <tr>
+            <td><span class="rank-circle rank-other">9</span></td>
+            <td><span class="note-name">加拿大能源精选75 AR指数</span></td>
+            <td>JHN21581</td>
+            <td><span class="coupon-mid">12.12%</span></td>
+            <td><div class="bar-wrap"><div class="bar-bg"><div class="bar-fill" style="width:52%"></div></div><span>12.12%</span></div></td>
+            <td>7年</td>
+            <td><span class="badge badge-orange">-25%</span></td>
+            <td>CAD</td>
+            <td>≥105%</td>
+            <td><span class="new-tag">新发行</span></td>
+          </tr>
+          <tr>
+            <td><span class="rank-circle rank-other">10</span></td>
+            <td><span class="note-name">加拿大能源精选75 AR指数</span></td>
+            <td>JHN21481</td>
+            <td><span class="coupon-mid">11.76%</span></td>
+            <td><div class="bar-wrap"><div class="bar-bg"><div class="bar-fill" style="width:51%"></div></div><span>11.76%</span></div></td>
+            <td>7年</td>
+            <td><span class="badge badge-orange">-25%</span></td>
+            <td>CAD</td>
+            <td>≥105%</td>
+            <td><span class="closing-tag">周二截止</span></td>
+          </tr>
+          <tr>
+            <td><span class="rank-circle rank-other">11</span></td>
+            <td><span class="note-name">加拿大能源精选75 AR指数</span></td>
+            <td>JHN21562</td>
+            <td><span class="coupon-mid">10.56%</span></td>
+            <td><div class="bar-wrap"><div class="bar-bg"><div class="bar-fill" style="width:45%"></div></div><span>10.56%</span></div></td>
+            <td>7年</td>
+            <td><span class="badge badge-orange">-30%</span></td>
+            <td>CAD</td>
+            <td>≥105%</td>
+            <td><span class="new-tag">新发行</span></td>
+          </tr>
+          <tr>
+            <td><span class="rank-circle rank-other">12</span></td>
+            <td><span class="note-name">加拿大银行30 AR指数</span></td>
+            <td>JHN21577</td>
+            <td><span class="coupon-low">9.96%</span></td>
+            <td><div class="bar-wrap"><div class="bar-bg"><div class="bar-fill" style="width:43%"></div></div><span>9.96%</span></div></td>
+            <td>7年</td>
+            <td><span class="badge badge-orange">-25%</span></td>
+            <td>USD</td>
+            <td>≥105%</td>
+            <td><span class="new-tag">新发行</span></td>
+          </tr>
+          <tr>
+            <td><span class="rank-circle rank-other">13</span></td>
+            <td><span class="note-name">加拿大银行30 AR指数</span></td>
+            <td>JHN21563</td>
+            <td><span class="coupon-low">9.66%</span></td>
+            <td><div class="bar-wrap"><div class="bar-bg"><div class="bar-fill" style="width:42%"></div></div><span>9.66%</span></div></td>
+            <td>7年</td>
+            <td><span class="badge badge-green">-20%</span></td>
+            <td>CAD</td>
+            <td>≥105%</td>
+            <td><span class="new-tag">新发行</span></td>
+          </tr>
+          <tr>
+            <td><span class="rank-circle rank-other">14</span></td>
+            <td><span class="note-name">EFA每日对冲38 AR指数 (MSCI EAFE)</span></td>
+            <td>JHN21541</td>
+            <td><span class="coupon-low">9.45%</span></td>
+            <td><div class="bar-wrap"><div class="bar-bg"><div class="bar-fill" style="width:41%"></div></div><span>9.45%</span></div></td>
+            <td>5年</td>
+            <td><span class="badge badge-green">-20%</span></td>
+            <td>CAD</td>
+            <td>≥105%</td>
+            <td>4月7日</td>
+          </tr>
+          <tr>
+            <td><span class="rank-circle rank-other">15</span></td>
+            <td><span class="note-name">加拿大大盘三号162 AR指数</span></td>
+            <td>JHN21542</td>
+            <td><span class="coupon-low">9.42%</span></td>
+            <td><div class="bar-wrap"><div class="bar-bg"><div class="bar-fill" style="width:40%"></div></div><span>9.42%</span></div></td>
+            <td>7年</td>
+            <td><span class="badge badge-orange">-25%</span></td>
+            <td>USD</td>
+            <td>≥105%</td>
+            <td>4月7日</td>
+          </tr>
+          <tr>
+            <td><span class="rank-circle rank-other">16</span></td>
+            <td><span class="note-name">加拿大大盘三号162 AR指数</span><br><span class="note-code">（递减票息）</span></td>
+            <td>JHN21531</td>
+            <td><span class="coupon-low">9.12%/4.56%</span></td>
+            <td><div class="bar-wrap"><div class="bar-bg"><div class="bar-fill" style="width:39%"></div></div><span>Y1-2:9.12%</span></div></td>
+            <td>7年</td>
+            <td><span class="badge badge-orange">-25%</span></td>
+            <td>CAD</td>
+            <td>≥105%</td>
+            <td>4月6日</td>
+          </tr>
+          <tr>
+            <td><span class="rank-circle rank-other">17</span></td>
+            <td><span class="note-name">加拿大大盘三号162 AR指数</span></td>
+            <td>JHN21530</td>
+            <td><span class="coupon-low">9.06%</span></td>
+            <td><div class="bar-wrap"><div class="bar-bg"><div class="bar-fill" style="width:39%"></div></div><span>9.06%</span></div></td>
+            <td>7年</td>
+            <td><span class="badge badge-green">-20%</span></td>
+            <td>CAD</td>
+            <td>≥105%</td>
+            <td>4月6日</td>
+          </tr>
+          <tr>
+            <td><span class="rank-circle rank-other">18</span></td>
+            <td><span class="note-name">加拿大银行30 AR指数</span></td>
+            <td>JHN21504</td>
+            <td><span class="coupon-low">8.67%</span></td>
+            <td><div class="bar-wrap"><div class="bar-bg"><div class="bar-fill" style="width:37%"></div></div><span>8.67%</span></div></td>
+            <td>7年</td>
+            <td><span class="badge badge-orange">-25%</span></td>
+            <td>CAD</td>
+            <td>≥105%</td>
+            <td><span class="closing-tag">周四截止</span></td>
+          </tr>
+          <tr>
+            <td><span class="rank-circle rank-other">19</span></td>
+            <td><span class="note-name">加拿大大盘二号333 AR指数</span></td>
+            <td>JHN21543</td>
+            <td><span class="coupon-low">8.07%</span></td>
+            <td><div class="bar-wrap"><div class="bar-bg"><div class="bar-fill" style="width:35%"></div></div><span>8.07%</span></div></td>
+            <td>7年</td>
+            <td><span class="badge badge-green">-20%</span></td>
+            <td>CAD</td>
+            <td>≥105%</td>
+            <td><span class="closing-tag">周四截止</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="two-col">
+      <div class="info-box">
+        <h2>按投资者类型推荐</h2>
+        <div class="key-point">
+          <div class="kp-icon" style="background:#fff5f5;">&#128293;</div>
+          <div>
+            <div class="kp-title">进取型投资者（高收益优先）</div>
+            <div class="kp-desc">JHN21495 SoFi (23.01%) — 最高票息，但需承受金融科技股的高波动性与-40%障碍风险。适合风险承受能力强的投资者。</div>
+          </div>
+        </div>
+        <div class="key-point">
+          <div class="kp-icon" style="background:#ebf8ff;">&#9878;&#65039;</div>
+          <div>
+            <div class="kp-title">均衡型投资者（风险调整后最优）</div>
+            <div class="kp-desc">JHN21538 Blackstone (18.84%, 3年, -30%) — 蓝筹另类资产管理公司，高收益与适度保护的最佳组合。</div>
+          </div>
+        </div>
+        <div class="key-point">
+          <div class="kp-icon" style="background:#f0fff4;">&#127961;&#65039;</div>
+          <div>
+            <div class="kp-title">稳健型投资者（指数优先）</div>
+            <div class="kp-desc">JHN21561 美国主要银行指数 (14.61%, 5年, -20%) — 指数类产品中收益最高，-20%浅障碍提供更强本金保护。</div>
+          </div>
+        </div>
+        <div class="key-point">
+          <div class="kp-icon" style="background:#faf5ff;">&#128200;</div>
+          <div>
+            <div class="kp-title">保守型投资者（资本保全优先）</div>
+            <div class="kp-desc">JHN21563 加拿大银行30 AR指数 (9.66%, 7年, -20%) — 最浅的障碍价，加拿大六大银行分散化组合，稳定性高。</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="info-box">
+        <h2>重要提示与注意事项</h2>
+        <div class="alert-box alert-warn">
+          <span class="alert-icon">&#9888;&#65039;</span>
+          <div><strong>即将截止产品（本周内）：</strong><br>
+          JHN21472 Broadcom、JHN21473 Marvell（周一）<br>
+          JHN21481 能源指数（周二）<br>
+          JHN21495 SoFi（周三）<br>
+          JHN21504 银行30指数、JHN21543 大盘二号（周四）</div>
+        </div>
+        <div class="alert-box alert-info">
+          <span class="alert-icon">&#8505;&#65039;</span>
+          <div><strong>赎回触发阈值差异：</strong><br>
+          Marvell (JHN21473) 与 NVIDIA (JHN21524) 要求股价达到初始价 <strong>110%</strong> 才可赎回，其余产品为 <strong>105%</strong>。这意味着资金被提前赎回的可能性较低，但同时也延长了锁定期限。</div>
+        </div>
+        <div class="alert-box alert-info">
+          <span class="alert-icon">&#128204;</span>
+          <div><strong>递减票息产品（JHN21531）：</strong><br>
+          第1-2年票息为9.12%，第3-7年降至4.56%。仅在预期提前赎回的情况下具有吸引力，否则长期持有回报偏低。</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== TAB 2: PRODUCTS ===== -->
+  <div id="products" class="tab-content">
+    <div class="three-col" style="margin-bottom:20px;">
+      <div class="info-box">
+        <h2>单股票产品（高收益组）</h2>
+        <table style="width:100%">
+          <thead>
+            <tr style="background:#ebf4ff">
+              <th>标的股票</th>
+              <th>票息</th>
+              <th>障碍</th>
+              <th>期限</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>SoFi Technologies</td><td class="coupon-high">23.01%</td><td><span class="badge badge-red">-40%</span></td><td>3年</td></tr>
+            <tr><td>Blackstone</td><td class="coupon-high">18.84%</td><td><span class="badge badge-orange">-30%</span></td><td>3年</td></tr>
+            <tr><td>Broadcom (新)</td><td class="coupon-high">17.88%</td><td><span class="badge badge-orange">-30%</span></td><td>3年</td></tr>
+            <tr><td>Broadcom (截止)</td><td class="coupon-high">18.69%</td><td><span class="badge badge-orange">-30%</span></td><td>3年</td></tr>
+            <tr><td>Marvell Technology</td><td class="coupon-high">17.85%</td><td><span class="badge badge-orange">-30%</span></td><td>5年</td></tr>
+            <tr><td>NVIDIA</td><td class="coupon-high">17.82%</td><td><span class="badge badge-orange">-30%</span></td><td>3年</td></tr>
+            <tr><td>Oracle</td><td class="coupon-mid">17.25%</td><td><span class="badge badge-red">-40%</span></td><td>3年</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="info-box">
+        <h2>能源与银行指数产品</h2>
+        <table style="width:100%">
+          <thead>
+            <tr style="background:#ebf4ff">
+              <th>标的指数</th>
+              <th>票息</th>
+              <th>障碍</th>
+              <th>期限</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>加拿大能源75 AR (新)</td><td class="coupon-mid">12.12%</td><td><span class="badge badge-orange">-25%</span></td><td>7年</td></tr>
+            <tr><td>加拿大能源75 AR (截止)</td><td class="coupon-mid">11.76%</td><td><span class="badge badge-orange">-25%</span></td><td>7年</td></tr>
+            <tr><td>加拿大能源75 AR (新)</td><td class="coupon-mid">10.56%</td><td><span class="badge badge-orange">-30%</span></td><td>7年</td></tr>
+            <tr><td>加拿大银行30 AR (USD)</td><td class="coupon-low">9.96%</td><td><span class="badge badge-orange">-25%</span></td><td>7年</td></tr>
+            <tr><td>加拿大银行30 AR (新)</td><td class="coupon-low">9.66%</td><td><span class="badge badge-green">-20%</span></td><td>7年</td></tr>
+            <tr><td>加拿大银行30 AR (截止)</td><td class="coupon-low">8.67%</td><td><span class="badge badge-orange">-25%</span></td><td>7年</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="info-box">
+        <h2>大盘指数与国际产品</h2>
+        <table style="width:100%">
+          <thead>
+            <tr style="background:#ebf4ff">
+              <th>标的指数</th>
+              <th>票息</th>
+              <th>障碍</th>
+              <th>期限</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>美国主要银行(对冲)</td><td class="coupon-mid">14.61%</td><td><span class="badge badge-green">-20%</span></td><td>5年</td></tr>
+            <tr><td>MSCI EAFE (对冲)</td><td class="coupon-low">9.45%</td><td><span class="badge badge-green">-20%</span></td><td>5年</td></tr>
+            <tr><td>大盘三号162 (USD)</td><td class="coupon-low">9.42%</td><td><span class="badge badge-orange">-25%</span></td><td>7年</td></tr>
+            <tr><td>大盘三号162 (递减)</td><td class="coupon-low">9.12%→4.56%</td><td><span class="badge badge-orange">-25%</span></td><td>7年</td></tr>
+            <tr><td>大盘三号162</td><td class="coupon-low">9.06%</td><td><span class="badge badge-green">-20%</span></td><td>7年</td></tr>
+            <tr><td>大盘二号333 (截止)</td><td class="coupon-low">8.07%</td><td><span class="badge badge-green">-20%</span></td><td>7年</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="info-box">
+      <h2>产品结构说明</h2>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-top:12px">
+        <div>
+          <div class="key-point">
+            <div class="kp-icon" style="background:#ebf4ff;">&#128181;</div>
+            <div>
+              <div class="kp-title">票息支付条件</div>
+              <div class="kp-desc">每月观察日，若标的股票/指数价格回报高于支付门槛（通常为-30%或-40%），则支付当月票息。若低于门槛，则该月票息为零，但不影响本金。</div>
+            </div>
+          </div>
+          <div class="key-point">
+            <div class="kp-icon" style="background:#f0fff4;">&#127968;</div>
+            <div>
+              <div class="kp-title">本金保护机制</div>
+              <div class="kp-desc">到期时，若标的价格未跌破障碍价，投资者获得100%本金偿还。若已跌破障碍价，本金将按实际跌幅等比例损失。</div>
+            </div>
+          </div>
+        </div>
+        <div>
+          <div class="key-point">
+            <div class="kp-icon" style="background:#fffaf0;">&#128205;</div>
+            <div>
+              <div class="kp-title">自动赎回条款</div>
+              <div class="kp-desc">从第6个观察日起，若标的价格不低于初始价格的105%（或110%），产品将自动赎回，投资者收回全部本金加最后一期票息。</div>
+            </div>
+          </div>
+          <div class="key-point">
+            <div class="kp-icon" style="background:#faf5ff;">&#9200;&#65039;</div>
+            <div>
+              <div class="kp-title">流动性说明</div>
+              <div class="kp-desc">产品在到期前通常无法提前赎回，流动性有限。3年期产品比7年期产品资金锁定时间更短，流动性相对较好。</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== TAB 3: SOFI DEEP DIVE ===== -->
+  <div id="sofi" class="tab-content">
+    <div class="info-box">
+      <h2>JHN21495 — SoFi Technologies 深度分析</h2>
+      <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:20px">
+        <div style="background:#f7fafc;border-radius:8px;padding:14px;text-align:center">
+          <div style="font-size:11px;color:#718096;margin-bottom:4px">年化票息</div>
+          <div style="font-size:24px;font-weight:700;color:#c53030">23.01%</div>
+        </div>
+        <div style="background:#f7fafc;border-radius:8px;padding:14px;text-align:center">
+          <div style="font-size:11px;color:#718096;margin-bottom:4px">到期障碍价</div>
+          <div style="font-size:24px;font-weight:700;color:#dd6b20">-40%</div>
+        </div>
+        <div style="background:#f7fafc;border-radius:8px;padding:14px;text-align:center">
+          <div style="font-size:11px;color:#718096;margin-bottom:4px">支付门槛</div>
+          <div style="font-size:24px;font-weight:700;color:#2c7a7b">-30%</div>
+        </div>
+        <div style="background:#f7fafc;border-radius:8px;padding:14px;text-align:center">
+          <div style="font-size:11px;color:#718096;margin-bottom:4px">期限/货币</div>
+          <div style="font-size:24px;font-weight:700;color:#2d3748">3年 CAD</div>
+        </div>
+      </div>
+
+      <h2 style="margin-top:10px">-40%障碍价详解</h2>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-bottom:20px">
+        <div>
+          <div class="key-point">
+            <div class="kp-icon" style="background:#ebfbee;">&#9989;</div>
+            <div>
+              <div class="kp-title">票息支付条件（每月）</div>
+              <div class="kp-desc">若SoFi股价高于初始价格的<strong>70%</strong>（即跌幅不超过-30%），则支付当月票息（约1.92%/月）。<br>若股价跌超-30%，当月无票息。</div>
+            </div>
+          </div>
+          <div class="key-point">
+            <div class="kp-icon" style="background:#ebf8ff;">&#127968;</div>
+            <div>
+              <div class="kp-title">本金保护条件（到期）</div>
+              <div class="kp-desc">到期时，只要SoFi股价高于初始价格的<strong>60%</strong>（即跌幅未超过-40%），投资者100%收回本金。</div>
+            </div>
+          </div>
+          <div class="key-point">
+            <div class="kp-icon" style="background:#fff5f5;">&#10060;</div>
+            <div>
+              <div class="kp-title">本金损失情景</div>
+              <div class="kp-desc">若到期时SoFi股价跌超-40%，本金将按<strong>实际跌幅全额亏损</strong>。例如股价下跌60%，则本金损失60%。</div>
+            </div>
+          </div>
+        </div>
+        <div>
+          <div style="background:#f7fafc;border-radius:8px;padding:16px">
+            <div style="font-size:13px;font-weight:600;margin-bottom:12px;color:#2d3748">价格示例（假设初始价格 $10）</div>
+            <table style="width:100%;font-size:12px">
+              <thead><tr style="background:#e2e8f0"><th style="padding:6px">到期股价</th><th style="padding:6px">涨跌幅</th><th style="padding:6px">是否破障</th><th style="padding:6px">本金偿还</th></tr></thead>
+              <tbody>
+                <tr><td style="padding:6px">$12.00</td><td style="padding:6px;color:#276749">+20%</td><td style="padding:6px">否</td><td style="padding:6px;color:#276749;font-weight:600">100%</td></tr>
+                <tr><td style="padding:6px">$10.00</td><td style="padding:6px">0%</td><td style="padding:6px">否</td><td style="padding:6px;color:#276749;font-weight:600">100%</td></tr>
+                <tr><td style="padding:6px">$7.00</td><td style="padding:6px;color:#b7791f">-30%</td><td style="padding:6px">否</td><td style="padding:6px;color:#276749;font-weight:600">100%</td></tr>
+                <tr><td style="padding:6px">$6.00</td><td style="padding:6px;color:#b7791f">-40%</td><td style="padding:6px">恰好触及</td><td style="padding:6px;color:#276749;font-weight:600">100%</td></tr>
+                <tr><td style="padding:6px">$5.00</td><td style="padding:6px;color:#9b2c2c">-50%</td><td style="padding:6px;color:#e53e3e">&#9888; 是</td><td style="padding:6px;color:#9b2c2c;font-weight:600">$5（损50%）</td></tr>
+                <tr><td style="padding:6px">$3.00</td><td style="padding:6px;color:#9b2c2c">-70%</td><td style="padding:6px;color:#e53e3e">&#9888; 是</td><td style="padding:6px;color:#9b2c2c;font-weight:600">$3（损70%）</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <h2>三种投资情景模拟（本金10万CAD）</h2>
+      <div class="scenario-grid">
+        <div class="scenario-card scenario-good">
+          <div class="sc-label">情景一：牛市（股价上涨或温和下跌）</div>
+          <div class="sc-price">$169,030</div>
+          <div class="sc-return" style="color:#276749">总回报 +69.03%</div>
+          <div style="font-size:12px;color:#2f855a;margin-top:8px;line-height:1.6">
+            假设：每月获得票息（36个月全收）<br>
+            票息收入：$23,010 × 3 = $69,030<br>
+            本金全额偿还：$100,000<br>
+            <strong>总计：$169,030</strong>
+          </div>
+        </div>
+        <div class="scenario-card scenario-warn">
+          <div class="sc-label">情景二：震荡市（部分月份跌破-30%）</div>
+          <div class="sc-price">~$130,000</div>
+          <div class="sc-return" style="color:#b7791f">总回报 约+30%</div>
+          <div style="font-size:12px;color:#975a16;margin-top:8px;line-height:1.6">
+            假设：约60%月份获得票息（22个月）<br>
+            票息收入：约 $14,000<br>
+            到期股价高于-40%，本金全额偿还<br>
+            <strong>总计：约 $114,000</strong>
+          </div>
+        </div>
+        <div class="scenario-card scenario-bad">
+          <div class="sc-label">情景三：熊市（到期跌破-40%）</div>
+          <div class="sc-price">~$55,000</div>
+          <div class="sc-return" style="color:#9b2c2c">总损失 约-45%</div>
+          <div style="font-size:12px;color:#822727;margin-top:8px;line-height:1.6">
+            假设：跌超-40%，多月无票息<br>
+            少量票息收入：约 $5,000<br>
+            本金按股价跌幅损失：约-50%<br>
+            <strong>总计：约 $55,000</strong>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="info-box">
+      <h2>SoFi vs Blackstone 对比（最高票息 vs 最佳风险调整）</h2>
+      <table style="width:100%">
+        <thead>
+          <tr style="background:#ebf4ff">
+            <th>比较维度</th>
+            <th>SoFi (JHN21495)</th>
+            <th>Blackstone (JHN21538)</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>年化票息</td><td class="coupon-high">23.01%</td><td class="coupon-high">18.84%</td></tr>
+          <tr><td>票息支付门槛</td><td>-30%</td><td>-30%</td></tr>
+          <tr><td>到期障碍价</td><td><span class="badge badge-red">-40%（宽松）</span></td><td><span class="badge badge-orange">-30%（严格）</span></td></tr>
+          <tr><td>期限</td><td>3年</td><td>3年</td></tr>
+          <tr><td>公司性质</td><td>金融科技 — 高波动</td><td>另类资产管理 — 蓝筹</td></tr>
+          <tr><td>赎回触发</td><td>≥105%</td><td>≥105%</td></tr>
+          <tr><td>风险调整得分</td><td>19.2</td><td><strong>20.9（更优）</strong></td></tr>
+          <tr><td>适合投资者</td><td>进取型，可承受高波动</td><td>均衡型，寻求高收益与合理保护</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- ===== TAB 4: RISK MATRIX ===== -->
+  <div id="risk" class="tab-content">
+    <div class="info-box" style="margin-bottom:20px">
+      <h2>风险等级分类</h2>
+      <div class="risk-matrix">
+        <div class="risk-item risk-high">
+          <div class="ri-title">极高风险 — 单股票 / 深障碍</div>
+          <div class="ri-meter">
+            <div class="ri-dot on" style="background:#e53e3e"></div>
+            <div class="ri-dot on" style="background:#e53e3e"></div>
+            <div class="ri-dot on" style="background:#e53e3e"></div>
+            <div class="ri-dot on" style="background:#e53e3e"></div>
+            <div class="ri-dot on" style="background:#e53e3e"></div>
+          </div>
+          <div class="ri-desc">
+            <strong>JHN21495 SoFi (23.01%, -40%障碍)</strong><br>
+            金融科技股历史波动率极高。-40%障碍虽宽，但SoFi具有跌破此水平的历史先例。最高回报伴随最高风险。
+          </div>
+        </div>
+        <div class="risk-item risk-high">
+          <div class="ri-title">高风险 — 单股票 / 中等障碍</div>
+          <div class="ri-meter">
+            <div class="ri-dot on" style="background:#e53e3e"></div>
+            <div class="ri-dot on" style="background:#e53e3e"></div>
+            <div class="ri-dot on" style="background:#e53e3e"></div>
+            <div class="ri-dot on" style="background:#e53e3e"></div>
+            <div class="ri-dot off"></div>
+          </div>
+          <div class="ri-desc">
+            <strong>JHN21538 Blackstone / JHN21472 JHN21586 Broadcom / JHN21524 NVIDIA / JHN21473 Marvell</strong><br>
+            蓝筹科技及金融股，-30%障碍。收益丰厚但集中于单一标的，股价大幅下跌时本金仍面临全额损失风险。
+          </div>
+        </div>
+        <div class="risk-item risk-high">
+          <div class="ri-title">高风险 — 单股票 / 深障碍</div>
+          <div class="ri-meter">
+            <div class="ri-dot on" style="background:#e53e3e"></div>
+            <div class="ri-dot on" style="background:#e53e3e"></div>
+            <div class="ri-dot on" style="background:#e53e3e"></div>
+            <div class="ri-dot on" style="background:#e53e3e"></div>
+            <div class="ri-dot off"></div>
+          </div>
+          <div class="ri-desc">
+            <strong>JHN21539 Oracle (17.25%, -40%障碍)</strong><br>
+            虽然Oracle波动性低于SoFi，但-40%障碍配合7年期意味着潜在的长期风险敞口。
+          </div>
+        </div>
+        <div class="risk-item risk-mid">
+          <div class="ri-title">中等风险 — 指数 / 中等障碍</div>
+          <div class="ri-meter">
+            <div class="ri-dot on" style="background:#d69e2e"></div>
+            <div class="ri-dot on" style="background:#d69e2e"></div>
+            <div class="ri-dot on" style="background:#d69e2e"></div>
+            <div class="ri-dot off"></div>
+            <div class="ri-dot off"></div>
+          </div>
+          <div class="ri-desc">
+            <strong>JHN21561 美国银行对冲 (14.61%, -20%) / JHN21581 能源75 (12.12%, -25%)</strong><br>
+            指数分散化有效降低单一标的风险，但行业集中（能源、银行）仍带来周期性风险。中等期限（5年）平衡了收益与流动性。
+          </div>
+        </div>
+        <div class="risk-item risk-mid">
+          <div class="ri-title">中低风险 — 指数 / 浅障碍</div>
+          <div class="ri-meter">
+            <div class="ri-dot on" style="background:#d69e2e"></div>
+            <div class="ri-dot on" style="background:#d69e2e"></div>
+            <div class="ri-dot off"></div>
+            <div class="ri-dot off"></div>
+            <div class="ri-dot off"></div>
+          </div>
+          <div class="ri-desc">
+            <strong>JHN21563 加拿大银行30 (9.66%, -20%) / JHN21543 大盘二号 (8.07%, -20%)</strong><br>
+            加拿大六大银行或大盘股票组合，历史稳定性较强。-20%的浅障碍提供了更强的本金保护缓冲。
+          </div>
+        </div>
+        <div class="risk-item risk-low">
+          <div class="ri-title">相对低风险 — 国际分散指数</div>
+          <div class="ri-meter">
+            <div class="ri-dot on" style="background:#38a169"></div>
+            <div class="ri-dot on" style="background:#38a169"></div>
+            <div class="ri-dot off"></div>
+            <div class="ri-dot off"></div>
+            <div class="ri-dot off"></div>
+          </div>
+          <div class="ri-desc">
+            <strong>JHN21541 MSCI EAFE对冲 (9.45%, -20%)</strong><br>
+            跨越欧洲、澳大利亚、远东的广泛国际分散化，汇率已对冲至CAD，-20%障碍，5年期。该组合在所有产品中地域分散度最高。
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="info-box">
+      <h2>关键风险因素说明</h2>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px">
+        <div>
+          <div class="key-point">
+            <div class="kp-icon" style="background:#fff5f5;">&#128308;</div>
+            <div>
+              <div class="kp-title">集中风险</div>
+              <div class="kp-desc">单股票产品将全部本金押注于单一公司表现。若该公司遭遇财务危机、监管处罚或行业颠覆，损失可能超过障碍价范围。</div>
+            </div>
+          </div>
+          <div class="key-point">
+            <div class="kp-icon" style="background:#fffaf0;">&#128993;</div>
+            <div>
+              <div class="kp-title">流动性风险</div>
+              <div class="kp-desc">产品在到期前通常无二级市场流动性或流动性极差。7年期产品将资金锁定长达7年，期间若有资金需求，退出成本极高。</div>
+            </div>
+          </div>
+          <div class="key-point">
+            <div class="kp-icon" style="background:#ebf8ff;">&#128311;</div>
+            <div>
+              <div class="kp-title">赎回再投资风险</div>
+              <div class="kp-desc">若产品在第6个观察日（约6个月后）即被赎回，投资者需在届时的市场环境下寻找新的投资机会，届时利率环境可能已发生变化。</div>
+            </div>
+          </div>
+        </div>
+        <div>
+          <div class="key-point">
+            <div class="kp-icon" style="background:#faf5ff;">&#128258;</div>
+            <div>
+              <div class="kp-title">汇率风险</div>
+              <div class="kp-desc">USD计价产品（JHN21577、JHN21542）在加元走强时会产生汇兑损失，需额外考虑加美元汇率波动对总回报的影响。</div>
+            </div>
+          </div>
+          <div class="key-point">
+            <div class="kp-icon" style="background:#ebfbee;">&#128200;</div>
+            <div>
+              <div class="kp-title">票息中断风险</div>
+              <div class="kp-desc">支付门槛（-30%或-40%）是逐月判断的。即便到期时股价仍在障碍价之上，期间若多次跌破支付门槛，实际收到的票息将远低于名义年化收益率。</div>
+            </div>
+          </div>
+          <div class="key-point">
+            <div class="kp-icon" style="background:#fff5f5;">&#9995;</div>
+            <div>
+              <div class="kp-title">发行人信用风险</div>
+              <div class="kp-desc">产品由丰业银行发行，本金和票息偿还取决于丰业银行的信用状况。若发行人违约，即便标的表现良好，投资者仍可能遭受损失。</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</main>
+
+<footer>
+  本分析仅供参考，不构成投资建议。投资有风险，入市须谨慎。&nbsp;|&nbsp; 或有可赎回收益 F类产品 &nbsp;|&nbsp; 2026年3月30日
+</footer>
+
+<script>
+  function showTab(id) {
+    document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+    event.target.classList.add('active');
+  }
+</script>
+
+</body>
+</html>
